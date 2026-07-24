@@ -4,6 +4,10 @@ FastAPI application entry point with all API routes.
 """
 from __future__ import annotations
 
+from pathlib import Path as _Path
+from dotenv import load_dotenv as _load_dotenv
+_load_dotenv(_Path(__file__).parent.parent / ".env")
+
 import asyncio
 import io
 import logging
@@ -66,20 +70,22 @@ _anthropic_client = None
 
 
 def _init_llm_clients():
-    """Initialise LLM clients if API keys are present."""
+    """Initialise LLM clients if API keys are present (skip placeholder values)."""
     global _openai_client, _anthropic_client
-    if _settings.openai_api_key:
+    openai_key = _settings.openai_api_key
+    if openai_key and "your_" not in openai_key.lower():
         try:
             from openai import OpenAI
-            _openai_client = OpenAI(api_key=_settings.openai_api_key)
+            _openai_client = OpenAI(api_key=openai_key)
             logger.info("OpenAI client initialised.")
         except ImportError:
             logger.warning("openai package not installed.")
 
-    if _settings.anthropic_api_key:
+    anthropic_key = _settings.anthropic_api_key
+    if anthropic_key and "your_" not in anthropic_key.lower():
         try:
             import anthropic
-            _anthropic_client = anthropic.Anthropic(api_key=_settings.anthropic_api_key)
+            _anthropic_client = anthropic.Anthropic(api_key=anthropic_key)
             logger.info("Anthropic client initialised.")
         except ImportError:
             logger.warning("anthropic package not installed.")

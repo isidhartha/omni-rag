@@ -56,13 +56,34 @@ class Summarizer:
         return self._generate(prompt, max_tokens)
 
     def _generate(self, prompt: str, max_tokens: int) -> str:
-        """Route to available LLM backend."""
-        if LLM_PROVIDER == "ollama":
+        """Route to available LLM backend, respecting LLM_PROVIDER preference."""
+        if LLM_PROVIDER in ("ollama", "groq", "mistral", "deepseek", "nvidia"):
             return llm_complete(prompt, max_tokens=max_tokens)
-        if self._openai:
-            return self._openai_generate(prompt, max_tokens)
+        if LLM_PROVIDER == "anthropic" and self._anthropic:
+            try:
+                return self._anthropic_generate(prompt, max_tokens)
+            except Exception as e:
+                return f"[Anthropic API error: {e}]"
+        if LLM_PROVIDER == "openai" and self._openai:
+            try:
+                return self._openai_generate(prompt, max_tokens)
+            except Exception as e:
+                return f"[OpenAI API error: {e}]"
+        # Fallback priority: anthropic > openai > llm_service > stub
         if self._anthropic:
-            return self._anthropic_generate(prompt, max_tokens)
+            try:
+                return self._anthropic_generate(prompt, max_tokens)
+            except Exception as e:
+                return f"[Anthropic API error: {e}]"
+        if self._openai:
+            try:
+                return self._openai_generate(prompt, max_tokens)
+            except Exception as e:
+                return f"[OpenAI API error: {e}]"
+        try:
+            return llm_complete(prompt, max_tokens=max_tokens)
+        except Exception:
+            pass
         logger.warning("No LLM backend configured — returning stub answer.")
         return "[LLM not configured: please set OPENAI_API_KEY, ANTHROPIC_API_KEY, or LLM_PROVIDER=ollama]"
 
