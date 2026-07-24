@@ -101,12 +101,10 @@ def _init_redis():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup and shutdown lifecycle."""
-    global (
-        _vector_store, _embedder, _hybrid_search, _semantic_search,
-        _conversation_memory, _knowledge_graph, _summarizer,
-        _pdf_ingester, _image_ingester, _code_ingester,
-        _video_ingester, _audio_ingester,
-    )
+    global _vector_store, _embedder, _hybrid_search, _semantic_search
+    global _conversation_memory, _knowledge_graph, _summarizer
+    global _pdf_ingester, _image_ingester, _code_ingester
+    global _video_ingester, _audio_ingester
     logger.info("OmniRAG starting up...")
 
     # Ensure upload directory exists

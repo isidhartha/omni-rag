@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     # ChromaDB
     chroma_host: str = Field(default="localhost", alias="CHROMA_HOST")
-    chroma_port: int = Field(default=8001, alias="CHROMA_PORT")
+    chroma_port: int = Field(default=8100, alias="CHROMA_PORT")
     chroma_collection: str = Field(default="omnirag_docs", alias="CHROMA_COLLECTION")
 
     # Database
@@ -44,15 +44,15 @@ class Settings(BaseSettings):
     # App
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
     app_host: str = Field(default="0.0.0.0", alias="APP_HOST")
-    app_port: int = Field(default=8000, alias="APP_PORT")
+    app_port: int = Field(default=8003, alias="APP_PORT")
     cors_origins: list[str] = Field(
-        default=["http://localhost:3000", "http://localhost:5173"],
+        default=["http://localhost:3003", "http://localhost:5173"],
         alias="CORS_ORIGINS",
     )
 
     # Storage
-    upload_dir: str = Field(default="/tmp/omnirag/uploads", alias="UPLOAD_DIR")
-    index_dir: str = Field(default="/tmp/omnirag/index", alias="INDEX_DIR")
+    upload_dir: str = Field(default="./tmp/omnirag/uploads", alias="UPLOAD_DIR")
+    index_dir: str = Field(default="./tmp/omnirag/index", alias="INDEX_DIR")
 
 
 @lru_cache(maxsize=1)

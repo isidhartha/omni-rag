@@ -60,49 +60,69 @@ When you ask a question, both indexes get queried simultaneously. The results ar
 
 ## How to run it
 
-**Prerequisites**: Docker and Docker Compose. An OpenAI API key.
+### Prerequisites
+- Python 3.10+
+- Node.js 18+
+- Git
+- Redis (`redis-server`)
+- PostgreSQL 13+ with database `omnirag` created
+- ChromaDB (`pip install chromadb` then `chroma run --path ./chroma_db --port 8100`)
+- Ollama (optional, for running without any API key — https://ollama.com)
 
-**1. Clone and configure**
+### Setup
 
 ```bash
-git clone https://github.com/isidhartha/omni-rag.git
+# 1. Clone and enter the project
+git clone https://github.com/isidhartha/omni-rag
 cd omni-rag
+
+# 2. Create virtual environment
+# Windows:
+python -m venv venv
+venv\Scripts\activate
+# Mac/Linux:
+python3 -m venv venv
+source venv/bin/activate
+
+# 3. Install Python dependencies
+pip install -r backend/requirements.txt
+
+# 4. Configure environment
+# Windows:
+copy .env.example .env
+# Mac/Linux:
 cp .env.example .env
+# Open .env and fill in at least one AI provider key
+# OR set AI_PROVIDER=ollama to run without any API key
+
+# 5. Start services
+# Redis (in a terminal):
+redis-server
+# ChromaDB (in another terminal):
+chroma run --path ./chroma_db --port 8100
+# PostgreSQL must be running — create the database once:
+# psql -U postgres -c "CREATE DATABASE omnirag;"
+
+# 6. Run the backend
+cd backend
+uvicorn main:app --reload --port 8003
+
+# 7. Run the frontend (in a new terminal, from project root)
+cd frontend
+npm install
+npm run dev -- --port 3003
 ```
 
-Open `.env` and add your key:
-
-```
-OPENAI_API_KEY=sk-your-key-here
-```
-
-**2. Start everything**
-
-```bash
-docker-compose up --build
-```
-
-**3. Open the dashboard**
-
-Go to `http://localhost:3000`. Drag a file into the upload area, wait a few seconds for it to index, then start asking questions in the chat panel.
+**Dashboard**: http://localhost:3003  
+**API docs**: http://localhost:8003/docs
 
 ---
 
 ## Without Docker
 
-```bash
-# Backend
-cd backend
-python -m venv .venv
-source .venv/bin/activate    # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload
+See the **How to run it** section above — all instructions are native (no Docker required).
 
-# Frontend
-cd frontend
-npm install
-npm run dev
-```
+Ports: backend → http://localhost:8003 | frontend → http://localhost:3003
 
 ---
 
